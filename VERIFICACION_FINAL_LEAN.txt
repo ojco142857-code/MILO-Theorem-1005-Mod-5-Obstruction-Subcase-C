@@ -1,0 +1,69 @@
+================================================================================
+VERIFICACION FINAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #1005 de MILO (obstruccion_mod5_subcaso_C)
+================================================================================
+
+Fecha local (Honda, Tolima, Colombia): 2026-12-23 15:54:37
+Paquete: 92_Teorema_1005_Obstruccion_Mod5_SubcasoC
+Fuente oficial en MILO: FORMAL_N3/FiltroCuarticoSubcasoC_8_56.lean (lineas 89-103)
+Seccion: 8.56 (Filtro cuartico del Subcaso C, rama c_par = 2 de Nivel 3)
+Entorno: Lean 4.36.0 (v4.36.0) + Mathlib, compilacion en serie
+Configuracion de recursos: LEAN_NUM_THREADS=1, -j 1, LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+1. COMPILACION FORMAL EN LEAN 4.36.0 + MATHLIB
+--------------------------------------------------------------------------------
+Archivo 1 (extracto puro): Teorema1005ObstruccionMod5SubcasoC.lean
+  EXIT_CODE_1: 0
+  Axiomas (#print axioms):
+    - CuadradosMagicos3x3.Nivel3.Seccion8_56.obstruccion_mod5_subcaso_C:
+      [propext, Classical.choice, Quot.sound]
+
+Archivo 2 (objetivo Lake verificado): Teorema1005ObstruccionMod5SubcasoCVerificado.lean
+  EXIT_CODE_2: 0
+  Axiomas (#print axioms):
+    - CuadradosMagicos3x3.Nivel3.Seccion8_56.obstruccion_mod5_subcaso_C:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1005Verificado.salto_25_subcaso_C_1005:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1005Verificado.exclusion_coprimos_mod5_1005:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1005Verificado.puente_rama_par_subcaso_C_1005:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1005Verificado.descenso_nulo_y_residuo_mod5_1005:
+      [propext, Classical.choice, Quot.sound]
+    - MILO.Teorema1005Verificado.contraste_primos_y_necesidad_1005:
+      [propext]
+    - MILO.Teorema1005Verificado.teorema_1005_maestro:
+      [propext, Classical.choice, Quot.sound]
+
+Auditoria de limpieza formal:
+  - Errores de compilacion: 0
+  - Advertencias: 0
+  - sorry: 0
+  - sorryAx: 0
+  - native_decide: 0
+  - Axiomas no estandar: 0
+  - Procesos Lean activos al finalizar: LEAN_ACTIVOS: 0
+
+--------------------------------------------------------------------------------
+2. VERIFICACION SIMBOLICA INDEPENDIENTE EN SYMPY 1.14.0
+--------------------------------------------------------------------------------
+Script: PRUEBAS/verificar_teorema_1005_sympy.py
+Resultado: ALL_OK
+Comprobaciones verificadas en aritmetica exacta:
+  - Tabla exhaustiva 5 x 5 de g^2 - 8 K_A^2 (mod 5): unico cero en (0, 0).
+  - No cuadraticidad de 8 == 3 (mod 5) y 2 (mod 5) en Z/5Z.
+  - Identidad algebraica de la rama par de Seccion 8.56:
+    (9 w^2 + v^2)^2 - 8 (2 w v)^2 = (v^2 - 7 w^2)^2 + 32 w^4.
+  - Salto 25 | (g^2 - 8 K_A^2) y exclusion de parejas coprimas.
+  - Contraste en primos p in {7, 17, 23} y necesidad del coeficiente 8 (contraejemplo coef. 9).
+
+--------------------------------------------------------------------------------
+3. ALCANCE HONESTO
+--------------------------------------------------------------------------------
+Certifica incondicionalmente el Teorema #1005 (obstruccion_mod5_subcaso_C),
+sus cinco motores estructurales y el Teorema Maestro del paquete.
+No cierra el caso global c_par = 2, el cierre global de Nivel 3 (N3) ni el
+problema 9/9 estrictamente positivo para omega(E) >= 4.
+================================================================================

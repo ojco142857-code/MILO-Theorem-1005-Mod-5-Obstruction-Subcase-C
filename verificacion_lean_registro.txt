@@ -1,0 +1,23 @@
+﻿Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== VERIFICACION LEAN 4.36.0 + MATHLIB (SERIE, LEAN_NUM_THREADS=1, -j 1) ===
+FECHA_LOCAL_HONDA: 2026-12-23 15:54:37
+PAQUETE: 92_Teorema_1005_Obstruccion_Mod5_SubcasoC (Teorema #1005 - obstruccion_mod5_subcaso_C)
+--- Archivo 1: Teorema1005ObstruccionMod5SubcasoC.lean ---
+'CuadradosMagicos3x3.Nivel3.Seccion8_56.obstruccion_mod5_subcaso_C' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+EXIT_CODE_1: 0
+--- Archivo 2: Teorema1005ObstruccionMod5SubcasoCVerificado.lean ---
+'CuadradosMagicos3x3.Nivel3.Seccion8_56.obstruccion_mod5_subcaso_C' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1005Verificado.salto_25_subcaso_C_1005' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1005Verificado.exclusion_coprimos_mod5_1005' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1005Verificado.puente_rama_par_subcaso_C_1005' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1005Verificado.descenso_nulo_y_residuo_mod5_1005' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'MILO.Teorema1005Verificado.contraste_primos_y_necesidad_1005' depends on axioms: [propext]
+'MILO.Teorema1005Verificado.teorema_1005_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

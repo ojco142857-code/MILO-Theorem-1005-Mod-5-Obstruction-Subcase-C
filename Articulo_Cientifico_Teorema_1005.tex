@@ -1,0 +1,139 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\refstepcounter{tablacnt}\par\vspace{3pt}\noindent\textbf{Tabla \thetablacnt:} #1\par\vspace{5pt}}
+\newtheorem{teorema}{Teorema}
+\newtheorem{proposicion}{Proposición}
+
+\title{\textbf{Obstrucción cuadrática universal módulo $5$ en el Subcaso C y descenso $5$-ádico sobre $g^2 - 8 K_A^2$}\\[6pt]
+\large Teorema \#1005 del Índice Maestro de MILO (\path{obstruccion_mod5_subcaso_C})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{23 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco del problema abierto del cuadrado mágico $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, nueve entradas distintas y primitivas, ocho sumas mágicas iguales), se analiza y extiende el Teorema~\#1005 del Índice Maestro de MILO (\path{obstruccion_mod5_subcaso_C}, Sección~8.56, \path{FORMAL_N3/FiltroCuarticoSubcasoC_8_56.lean}, líneas~89--103). Demostramos que, para cualesquiera enteros $g, K_A \in \mathbb{Z}$, la divisibilidad $5 \mid (g^2 - 8 K_A^2)$ implica obligatoriamente $5 \mid g$ y $5 \mid K_A$. Complementamos el resultado con cinco motores estructurales certificados en Lean~4.36.0 + Mathlib y verificados en SymPy~1.14.0: (i) salto $5$-ádico automático a $25 \mid (g^2 - 8 K_A^2)$ con prohibición de valoración $1$; (ii) exclusión incondicional de $5$ para parejas coprimas $(g, K_A)$; (iii) puente directo hacia la forma cuártica de la rama par de la Sección~8.56, probando $5 \nmid ((v^2 - 7w^2)^2 + 32w^4)$ para $\gcd(w, v) = 1$; (iv) no cuadraticidad de $8 \equiv 3 \pmod 5$ y descenso infinito $5$-ádico para $g^2 - 8 K_A^2 = 0$; y (v) contraste aritmético exacto con primos $p \equiv \pm 1 \pmod 8$ ($p = 7, 17, 23$) y con el coeficiente $9$.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3\times 3$, Nivel~3 ($N_3$), Subcaso~C, forma cuadrática $g^2 - 8 K_A^2$, símbolo de Legendre $\left(\frac{8}{5}\right) = -1$, descenso $5$-ádico, Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema del cuadrado mágico $3\times 3$ de cuadrados perfectos busca determinar si existen nueve cuadrados enteros estrictamente positivos y distintos $z_1^2, \dots, z_9^2$ ($\gcd = 1$) dispuestos en una matriz $3\times 3$ cuyas ocho sumas (tres filas, tres columnas y dos diagonales) coincidan en $3E$~\cite{bremner1999,cain2019,rome2022,auel2023}. En el sistema MILO, los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) están completamente cerrados, mientras que el Nivel~3 ($N_3$, $E = p^{2a} q^{2b} r^{2c}$) se organiza por ramas. Dentro de la rama $c_{\mathrm{par}} = 2$, el \textbf{Subcaso C} (Sección~8.56) reduce la existencia de soluciones a las normas asociadas a la forma cuadrática indefinida $M = g^2 - 8 K_A^2$, ligada tanto a la rama par ($M = (v^2 - 7w^2)^2 + 32w^4$) como a la rama impar ($9M = (u^2 + 17v^2)^2 - 288v^4$).
+
+\begin{teorema}[Teorema \#1005 de MILO, \path{obstruccion_mod5_subcaso_C}]
+Para cualesquiera enteros $g, K_A \in \mathbb{Z}$, si $5 \mid (g^2 - 8 K_A^2)$, entonces necesariamente $5 \mid g$ y $5 \mid K_A$. En particular, $25 \mid (g^2 - 8 K_A^2)$, y si $\gcd(g, K_A) = 1$ entonces $5 \nmid (g^2 - 8 K_A^2)$.
+\end{teorema}
+
+\noindent\textbf{Delimitación honesta del alcance.} El Teorema~\#1005 excluye incondicionalmente el primo $5$ (y todo entero divisible por $5$) como divisor de toda representación primitiva de la forma $g^2 - 8 K_A^2$ en el Subcaso~C, impide la valoración $5$-ádica $1$ en cualquier representación no primitiva, y se traslada íntegramente a la forma cuártica $(v^2 - 7w^2)^2 + 32w^4$ de la rama par. No cierra por sí solo la totalidad de $c_{\mathrm{par}} = 2$, ni el cierre global de Nivel~3 ($N_3$) ni el problema general $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Aritmética cuadrática módulo $5$ y salto $5$-ádico a $25$}
+
+La raíz algebraica del Teorema~\#1005 reside en que $8 \equiv 3 \pmod 5$ no es un residuo cuadrático en $\mathbb{Z}/5\mathbb{Z}$: el símbolo de Legendre vale $\left(\frac{8}{5}\right) = \left(\frac{2}{5}\right)\left(\frac{4}{5}\right) = (-1)(+1) = -1$. Evaluando $x^2 \bmod 5$ sobre los cinco residuos posibles $\{0, 1, 2, 3, 4\}$ se obtiene exclusivamente el conjunto $\{0, 1, 4\}$, de modo que los valores de $8 K_A^2 \bmod 5$ recorren $\{0, 3, 2\}$. La Tabla~1 presenta la matriz completa de $(g^2 - 8 K_A^2) \bmod 5$.
+
+\begin{center}
+{\small
+\begin{tabular}{|c|c|c|c|}
+\hline
+$g^2 \bmod 5 \;\backslash\; K_A^2 \bmod 5$ & $0$ ($8 K_A^2 \equiv 0$) & $1$ ($8 K_A^2 \equiv 3$) & $4$ ($8 K_A^2 \equiv 2$) \\
+\hline
+$0$ & $\mathbf{0}$ & $2$ & $3$ \\
+$1$ & $1$ & $3$ & $4$ \\
+$4$ & $4$ & $1$ & $2$ \\
+\hline
+\end{tabular}
+}
+\tablacaption{Tabla exhaustiva de $(g^2 - 8 K_A^2) \bmod 5$ sobre todos los pares de residuos cuadráticos.}
+\end{center}
+
+El único cero en toda la tabla ocurre en $(g^2 \bmod 5,\; K_A^2 \bmod 5) = (0, 0)$. Como $x^2 \equiv 0 \pmod 5$ implica $5 \mid x$, resulta inmediatamente $5 \mid g$ y $5 \mid K_A$. A partir de aquí se desprenden tres consecuencias estructurales inmediatas:
+
+\begin{proposicion}[Salto $5$-ádico, coprimalidad y descenso nulo, Motores 1, 2 y 4]
+Para cualesquiera $g, K_A \in \mathbb{Z}$:
+\begin{enumerate}
+  \item \textbf{Salto a $25$ (Motor 1):} si $5 \mid (g^2 - 8 K_A^2)$, existen $g_1, K_1 \in \mathbb{Z}$ con $g = 5 g_1$, $K_A = 5 K_1$ y $g^2 - 8 K_A^2 = 25(g_1^2 - 8 K_1^2)$; en particular, $25 \mid (g^2 - 8 K_A^2)$ y nunca puede ocurrir $5 \parallel (g^2 - 8 K_A^2)$.
+  \item \textbf{Exclusión primitiva (Motor 2):} si $\gcd(g, K_A) = 1$, entonces $5 \nmid (g^2 - 8 K_A^2)$.
+  \item \textbf{Descenso infinito $5$-ádico (Motor 4):} si $g^2 - 8 K_A^2 = 0$, entonces $g = 0$ y $K_A = 0$ (demostración $5$-ádica independiente de la irracionalidad de $2\sqrt{2}$).
+\end{enumerate}
+\end{proposicion}
+
+\section{Puente a la cuártica de la rama par y contraste con primos $p \equiv \pm 1 \pmod 8$}
+
+En la Sección~8.56, la rama par del Subcaso~C parametriza $K_A = 2wv$, $L_A = 9w^2 - v^2$ y $g = 9w^2 + v^2$, produciendo la identidad cuártica exacta:
+\[
+g^2 - 8 K_A^2 = (9w^2 + v^2)^2 - 8(2wv)^2 = 81w^4 - 14w^2 v^2 + v^4 = (v^2 - 7w^2)^2 + 32w^4.
+\]
+
+\begin{proposicion}[Puente cuártico en la rama par, Motor 3]
+Si $w, v \in \mathbb{Z}$ satisfacen $\gcd(w, v) = 1$, entonces $5 \nmid \big((v^2 - 7w^2)^2 + 32w^4\big)$.
+\end{proposicion}
+
+En efecto, si $5$ dividiese a $(v^2 - 7w^2)^2 + 32w^4$, el Teorema~\#1005 obligaría simultáneamente a $5 \mid (9w^2 + v^2)$ y $5 \mid 2wv$. Como $5$ es primo impar, $5 \mid w$ o $5 \mid v$; en el primer caso $5 \mid (9w^2 + v^2)$ fuerza $5 \mid v^2$ y por tanto $5 \mid v$, mientras que en el segundo caso fuerza $5 \mid 9w^2$ y por tanto $5 \mid w$ (pues $5 \nmid 9$). En ambos casos $5$ divide a $\gcd(w, v) = 1$, contradicción.
+
+\noindent\textbf{Contraste con otros primos y necesidad del coeficiente $8$ (Motor 5).} La obstrucción es específica de primos con $\left(\frac{2}{p}\right) = -1$ ($p \equiv 3, 5 \pmod 8$, como $p = 3, 5, 13$ en la Sección~8.56). En cambio, para todo primo $p \equiv \pm 1 \pmod 8$, $\left(\frac{8}{p}\right) = +1$ y existen representaciones primitivas divisibles por $p$:
+\begin{itemize}
+  \item $p = 7$: $1^2 - 8\cdot 1^2 = -7$ ($7 \mid -7$, $7 \nmid 1$).
+  \item $p = 17$: $5^2 - 8\cdot 1^2 = 17$ ($17 \mid 17$, $\gcd(5, 1) = 1$).
+  \item $p = 23$: $3^2 - 8\cdot 2^2 = -23$ ($23 \mid -23$, $\gcd(3, 2) = 1$).
+  \item \emph{Necesidad del coeficiente $8$:} al sustituir $8$ por $9$, $3^2 - 9\cdot 1^2 = 0$ es divisible por $5$ sin que $5$ divida a $3$ ni a $1$.
+\end{itemize}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+El paquete se compone de dos módulos compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) en Lean~4.36.0 + Mathlib y de una comprobación simbólica independiente en SymPy~1.14.0:
+\begin{itemize}
+  \item Extracto puro: \path{Teorema1005ObstruccionMod5SubcasoC.lean} (\path{EXIT_CODE_1 = 0}).
+  \item Objetivo Lake: \path{Teorema1005ObstruccionMod5SubcasoCVerificado.lean} (cinco motores y Teorema Maestro, \path{EXIT_CODE_2 = 0}).
+  \item Verificación simbólica independiente: \path{PRUEBAS/verificar_teorema_1005_sympy.py} (salida \path{ALL_OK}).
+\end{itemize}
+Todas las declaraciones compilaron con \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}. La Tabla~2 resume la correspondencia formal.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.2cm}|p{4.9cm}|p{4.1cm}|}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{obstruccion_mod5_subcaso_C} & Teorema \#1005 oficial: $5 \mid g \land 5 \mid K_A$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{salto_25_subcaso_C_1005} & Motor 1: salto $25 \mid g^2 - 8 K_A^2$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{exclusion_coprimos_mod5_1005} & Motor 2: $5 \nmid g^2 - 8 K_A^2$ si $\gcd(g, K_A) = 1$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_rama_par_subcaso_C_1005} & Motor 3: $5 \nmid ((v^2-7w^2)^2 + 32w^4)$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{descenso_nulo_y_residuo_mod5_1005} & Motor 4: $z^2 \neq 2, 3$ y descenso nulo & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{contraste_primos_y_necesidad_1005} & Motor 5: contraste $p = 7, 17, 23$ y coef.\ $9$ & \path{propext} \\
+\path{teorema_1005_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean~4.36.0 + Mathlib para el Teorema~\#1005.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J.~Cain, \emph{The $3\times 3$ Magic Square of Squares}, manuscrito de síntesis y referencias, 2019.
+\bibitem{rome2022} N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares}, arXiv:2203.11284, 2022.
+\bibitem{auel2023} A.~Auel y N.~Singer, \emph{Magic squares of squares and rational points on surfaces}, preprint, 2023.
+\bibitem{milo1005} G.~A.~Rojas Avilés, \emph{Módulo formal \path{FORMAL_N3/FiltroCuarticoSubcasoC_8_56.lean} (líneas 89--103), Sección 8.56}, Proyecto MILO, 2026.
+\bibitem{demo1005} G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema \#1005 (\path{Demostracion_Completa_Teorema_1005.pdf})}, Proyecto MILO, 2026.
+\end{thebibliography}
+
+\end{document}

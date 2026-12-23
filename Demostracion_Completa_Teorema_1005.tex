@@ -1,0 +1,205 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\refstepcounter{tablacnt}\par\vspace{3pt}\noindent\textbf{Tabla \thetablacnt:} #1\par\vspace{5pt}}
+
+\title{\textbf{Demostración Completa y Autocontenida del Teorema \#1005 de MILO}\\[6pt]
+\large Obstrucción cuadrática módulo $5$ en Subcaso C (\path{obstruccion_mod5_subcaso_C}, Sección 8.56)}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{23 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento desarrolla de manera íntegra, autocontenida y sin saltos lógicos la demostración del \textbf{Teorema \#1005} del Índice Maestro de MILO (\path{obstruccion_mod5_subcaso_C}, Sección~8.56, \path{FORMAL_N3/FiltroCuarticoSubcasoC_8_56.lean}, líneas~89--103), junto con cinco motores estructurales certificados en Lean~4.36.0 + Mathlib y contrastados en SymPy~1.14.0. En el estudio del cuadrado mágico $3\times 3$ de nueve cuadrados enteros estrictamente positivos ($+z^2 > 0$, nueve entradas distintas y primitivas, ocho sumas mágicas iguales), el Subcaso~C de la rama $c_{\mathrm{par}} = 2$ en Nivel~3 ($N_3$) conduce a la forma cuadrática binaria $g^2 - 8 K_A^2$, cuyo comportamiento módulo $5$ queda caracterizado por el presente teorema.
+
+\noindent\textbf{Enunciado completo del Teorema \#1005 (\path{obstruccion_mod5_subcaso_C}).} Sean $g, K_A \in \mathbb{Z}$. Si $5 \mid (g^2 - 8 K_A^2)$, entonces necesariamente $5 \mid g$ y $5 \mid K_A$.
+
+\noindent\textbf{Motores estructurales desarrollados en esta demostración:}
+\begin{enumerate}
+  \item \textbf{Motor 1 (\path{salto_25_subcaso_C_1005}):} salto $5$-ádico automático a $25 \mid (g^2 - 8 K_A^2)$ y reducción exacta $(g_1, K_1)$ con $g^2 - 8 K_A^2 = 25(g_1^2 - 8 K_1^2)$.
+  \item \textbf{Motor 2 (\path{exclusion_coprimos_mod5_1005}):} exclusión incondicional $5 \nmid (g^2 - 8 K_A^2)$ siempre que $\gcd(g, K_A) = 1$.
+  \item \textbf{Motor 3 (\path{puente_rama_par_subcaso_C_1005}):} puente hacia la forma cuártica de la rama par de la Sección~8.56: si $\gcd(w, v) = 1$, entonces $5 \nmid ((v^2 - 7w^2)^2 + 32w^4)$.
+  \item \textbf{Motor 4 (\path{descenso_nulo_y_residuo_mod5_1005}):} no cuadraticidad de $2$ y $3$ en $\mathbb{Z}/5\mathbb{Z}$ y demostración por descenso infinito $5$-ádico de que $g^2 - 8 K_A^2 = 0 \implies g = 0 \land K_A = 0$.
+  \item \textbf{Motor 5 (\path{contraste_primos_y_necesidad_1005}):} testigos primitivos para $p \in \{7, 17, 23\}$ ($\equiv \pm 1 \pmod 8$) y contraejemplo al sustituir el coeficiente $8$ por $9$.
+\end{enumerate}
+
+\noindent\textbf{Delimitación honesta del alcance.} El Teorema~\#1005 y sus cinco motores descartan incondicionalmente el primo $5$ en toda representación primitiva de $g^2 - 8 K_A^2$ y de la cuártica de la rama par del Subcaso~C, y prohíben la valoración $5$-ádica impar $v_5 = 1$. No cierran por sí solos la rama $c_{\mathrm{par}} = 2$, el cierre global de Nivel~3 ($N_3$) ni el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Paso 1: Lemas elementales de residuos cuadráticos módulo $5$}
+
+\noindent\textbf{Lema 1 (\path{sq_mod_5}).} \emph{Para todo entero $x \in \mathbb{Z}$, se cumple $x^2 \bmod 5 \in \{0, 1, 4\}$.}
+
+\noindent\emph{Demostración.} Por la división euclidiana por $5$, el resto $r = x \bmod 5$ pertenece a $\{0, 1, 2, 3, 4\}$ y satisface $x^2 \bmod 5 = r^2 \bmod 5$. Calculamos los cinco casos:
+\[
+0^2 \bmod 5 = 0,\quad 1^2 \bmod 5 = 1,\quad 2^2 \bmod 5 = 4,\quad 3^2 \bmod 5 = 4,\quad 4^2 \bmod 5 = 1.
+\]
+En los cinco casos el resultado pertenece a $\{0, 1, 4\}$. $\square$
+
+\noindent\textbf{Lema 2 (\path{dvd_5_of_sq_mod_5}).} \emph{Para todo entero $x \in \mathbb{Z}$, si $x^2 \bmod 5 = 0$, entonces $5 \mid x$.}
+
+\noindent\emph{Demostración.} De los cinco residuos $r \in \{0, 1, 2, 3, 4\}$ evaluados en el Lema~1, únicamente $r = 0$ produce $r^2 \bmod 5 = 0$ (pues $1, 4 \neq 0$). Luego $x \bmod 5 = 0$, es decir, $5 \mid x$. $\square$
+
+\section{Paso 2: Demostración completa del Teorema \#1005}
+
+Supongamos $5 \mid (g^2 - 8 K_A^2)$, de modo que $(g^2 - 8 K_A^2) \bmod 5 = 0$. Aplicando las propiedades del resto euclidiano para la diferencia y el producto:
+\[
+0 = (g^2 - 8 K_A^2) \bmod 5 = \big((g^2 \bmod 5) - (8 \cdot (K_A^2 \bmod 5)) \bmod 5\big) \bmod 5.
+\]
+Por el Lema~1, tanto $a = g^2 \bmod 5$ como $b = K_A^2 \bmod 5$ pertenecen a $\{0, 1, 4\}$. Evaluamos $(a - 8b) \bmod 5$ sobre los $9$ pares $(a, b) \in \{0, 1, 4\}^2$:
+\begin{center}
+{\small
+\begin{tabular}{|c|c|c|c|}
+\hline
+$(a, b) = (g^2 \bmod 5,\; K_A^2 \bmod 5)$ & $8b \bmod 5$ & $(a - 8b) \bmod 5$ & Compatible con $0$ \\
+\hline
+$(0, 0)$ & $0$ & $0$ & Sí \\
+$(0, 1)$ & $3$ & $2$ & No \\
+$(0, 4)$ & $2$ & $3$ & No \\
+$(1, 0)$ & $0$ & $1$ & No \\
+$(1, 1)$ & $3$ & $3$ & No \\
+$(1, 4)$ & $2$ & $4$ & No \\
+$(4, 0)$ & $0$ & $4$ & No \\
+$(4, 1)$ & $3$ & $1$ & No \\
+$(4, 4)$ & $2$ & $2$ & No \\
+\hline
+\end{tabular}
+}
+\tablacaption{Comprobación exhaustiva de los nueve pares de residuos cuadráticos módulo $5$.}
+\end{center}
+La única solución es $a = 0$ y $b = 0$, es decir, $g^2 \bmod 5 = 0$ y $K_A^2 \bmod 5 = 0$. Aplicando el Lema~2 a $g$ y a $K_A$ concluimos $5 \mid g$ y $5 \mid K_A$. $\square$
+
+\section{Paso 3: Salto a $25$, exclusión primitiva y puente cuártico (Motores 1, 2 y 3)}
+
+\noindent\textbf{Demostración del Motor 1 (\path{salto_25_subcaso_C_1005}).} Por el Teorema~\#1005 existen enteros $g_1, K_1 \in \mathbb{Z}$ tales que $g = 5 g_1$ y $K_A = 5 K_1$. Sustituyendo directamente en la forma cuadrática:
+\[
+g^2 - 8 K_A^2 = (5 g_1)^2 - 8 (5 K_1)^2 = 25 g_1^2 - 200 K_1^2 = 25 (g_1^2 - 8 K_1^2).
+\]
+Esto certifica simultáneamente $25 \mid (g^2 - 8 K_A^2)$ y la existencia del par reducido $(g_1, K_1)$. $\square$
+
+\noindent\textbf{Demostración del Motor 2 (\path{exclusion_coprimos_mod5_1005}).} Supongamos $\gcd(g, K_A) = 1$ (existen $u, v \in \mathbb{Z}$ con $u g + v K_A = 1$) y, por contradicción, $5 \mid (g^2 - 8 K_A^2)$. Por el Teorema~\#1005 se tiene $5 \mid g$ y $5 \mid K_A$, luego $5 \mid (u g + v K_A) = 1$, imposible en $\mathbb{Z}$. $\square$
+
+\noindent\textbf{Demostración del Motor 3 (\path{puente_rama_par_subcaso_C_1005}).} Para $w, v \in \mathbb{Z}$ con $\gcd(w, v) = 1$, verificamos primero la identidad polinómica exacta de la rama par de la Sección~8.56:
+\begin{align*}
+(9w^2 + v^2)^2 - 8(2wv)^2 &= 81w^4 + 18w^2 v^2 + v^4 - 32w^2 v^2\\
+&= 81w^4 - 14w^2 v^2 + v^4 = (v^2 - 7w^2)^2 + 32w^4.
+\end{align*}
+Supongamos por contradicción que $5 \mid ((v^2 - 7w^2)^2 + 32w^4)$. Por la identidad anterior y el Teorema~\#1005 aplicado a $g = 9w^2 + v^2$ y $K_A = 2wv$, obtenemos $5 \mid (9w^2 + v^2)$ y $5 \mid 2wv$. Como $5$ es primo y $5 \nmid 2$, se deduce $5 \mid wv$, de donde $5 \mid w$ o $5 \mid v$:
+\begin{itemize}
+  \item Si $5 \mid w$, entonces $5 \mid 9w^2$, y restando de $5 \mid (9w^2 + v^2)$ resulta $5 \mid v^2$, luego $5 \mid v$.
+  \item Si $5 \mid v$, entonces $5 \mid v^2$, y restando de $5 \mid (9w^2 + v^2)$ resulta $5 \mid 9w^2$; como $5 \nmid 9$, resulta $5 \mid w^2$ y por tanto $5 \mid w$.
+\end{itemize}
+En ambos casos $5 \mid w$ y $5 \mid v$, lo que implica $5 \mid 1$ mediante la identidad de Bézout para $\gcd(w, v) = 1$, contradicción. $\square$
+
+\section{Paso 4: Descenso infinito $5$-ádico y contraste con otros primos (Motores 4 y 5)}
+
+\noindent\textbf{Demostración del Motor 4 (\path{descenso_nulo_y_residuo_mod5_1005}).} En $\mathbb{Z}/5\mathbb{Z}$, los cuadrados son $\{0, 1, 4\}$, luego $z^2 \neq 2$ y $z^2 \neq 3$ para todo $z \in \mathbb{Z}/5\mathbb{Z}$. Probamos ahora por inducción fuerte sobre $n = |a| + |b| \in \mathbb{N}$ que $a^2 - 8 b^2 = 0 \implies a = 0 \land b = 0$:
+\begin{itemize}
+  \item \emph{Base ($n = 0$):} $|a| + |b| \le 0$ implica directamente $a = 0$ y $b = 0$.
+  \item \emph{Paso inductivo ($n = k + 1$):} si $a^2 - 8 b^2 = 0$, entonces $5 \mid 0 = a^2 - 8 b^2$. Por el Motor~1 existen $a_1, b_1 \in \mathbb{Z}$ con $a = 5 a_1$, $b = 5 b_1$ y $25(a_1^2 - 8 b_1^2) = 0$, luego $a_1^2 - 8 b_1^2 = 0$. Si $(a, b) = (0, 0)$ terminamos; en caso contrario $|a| + |b| = 5(|a_1| + |b_1|) > 0$, por lo cual $|a_1| + |b_1| < |a| + |b| \le k + 1$, es decir, $|a_1| + |b_1| \le k$. La hipótesis inductiva da $a_1 = b_1 = 0$, luego $a = b = 0$. $\square$
+\end{itemize}
+
+\noindent\textbf{Contraste con primos $p \equiv \pm 1 \pmod 8$ (Motor 5).} Cuando $\left(\frac{8}{p}\right) = +1$, existen soluciones primitivas de $p \mid (g^2 - 8 K_A^2)$, como muestra la Tabla~2.
+
+\begin{center}
+{\small
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Módulo $p$ & Forma & Testigo $(g, K_A)$ & Valor exacto & $\left(\frac{8}{p}\right)$ / observación \\
+\hline
+$p = 5$ & $g^2 - 8 K_A^2$ & Ninguno coprimo & Siempre $5 \nmid M$ & $-1$ (obstrucción \#1005) \\
+$p = 7$ & $g^2 - 8 K_A^2$ & $(1, 1)$ & $-7$ & $+1$ ($7 \mid -7$, $\gcd = 1$) \\
+$p = 17$ & $g^2 - 8 K_A^2$ & $(5, 1)$ & $17$ & $+1$ ($17 \mid 17$, $\gcd = 1$) \\
+$p = 23$ & $g^2 - 8 K_A^2$ & $(3, 2)$ & $-23$ & $+1$ ($23 \mid -23$, $\gcd = 1$) \\
+$p = 5$ & $g^2 - 9 K_A^2$ & $(3, 1)$ & $0$ & Coef.\ $9 = 3^2$ rompe bloqueo \\
+\hline
+\end{tabular}
+}
+\tablacaption{Contraste aritmético exacto entre $p = 5$, primos $p \equiv \pm 1 \pmod 8$ y coeficiente $9$.}
+\end{center}
+
+\section{Paso 5: Análisis de valoración $5$-ádica y correspondencia formal en Lean 4.36.0}
+
+\subsection{Paridad universal de la valoración $5$-ádica}
+
+El Teorema~\#1005 y el Motor~1 producen un corolario estructural sobre la valoración $5$-ádica $v_5$ de cualquier valor no nulo de la forma cuadrática $Q(g, K_A) = g^2 - 8 K_A^2$:
+
+\begin{quote}
+\textbf{Proposición (Paridad de $v_5$).} \emph{Para todo $(g, K_A) \in \mathbb{Z}^2 \setminus \{(0, 0)\}$, si $k = \min(v_5(g), v_5(K_A))$, entonces $v_5(g^2 - 8 K_A^2) = 2k$. En particular, $v_5(g^2 - 8 K_A^2)$ es siempre un entero par.}
+\end{quote}
+
+\noindent\emph{Demostración.} Escríbase $g = 5^k g_0$ y $K_A = 5^k K_0$ con $g_0, K_0 \in \mathbb{Z}$ y $\min(v_5(g_0), v_5(K_0)) = 0$, es decir, $5 \nmid g_0$ o $5 \nmid K_0$. Entonces
+\[
+  g^2 - 8 K_A^2 = 5^{2k}(g_0^2 - 8 K_0^2).
+\]
+Si $5 \mid (g_0^2 - 8 K_0^2)$, el Teorema~\#1005 (\path{obstruccion_mod5_subcaso_C}) obligaría a $5 \mid g_0$ y $5 \mid K_0$, contradiciendo $\min(v_5(g_0), v_5(K_0)) = 0$. Por consiguiente, $5 \nmid (g_0^2 - 8 K_0^2)$, lo que implica $v_5(g_0^2 - 8 K_0^2) = 0$ y, en definitiva, $v_5(g^2 - 8 K_A^2) = 2k$. $\square$
+
+Esta propiedad tiene dos consecuencias inmediatas dentro del programa $N_3$ de MILO:
+\begin{enumerate}
+  \item Ninguna potencia impar de $5$ (en particular $5^1, 5^3, 5^5, \dots$) puede dividir exactamente a $g^2 - 8 K_A^2$. Por tanto, en cualquier ecuación diofántica de la Sección~8.56 donde $g^2 - 8 K_A^2$ deba igualar un producto de factores primos con $v_5$ impar, la rama queda cerrada de inmediato.
+  \item En la rama par del Subcaso~C, donde $g = 9 w^2 + v^2$ y $K_A = 2 w v$ con $\gcd(w, v) = 1$, la reducción módulo $5$ del par $(9 w^2 + v^2, 2 w v)$ equivale al sistema $4 w^2 + v^2 \equiv 0 \pmod 5$ y $2 w v \equiv 0 \pmod 5$. Como $2 \not\equiv 0 \pmod 5$, la segunda congruencia fuerza $w \equiv 0$ o $v \equiv 0 \pmod 5$; sustituyendo en $4 w^2 + v^2 \equiv 0 \pmod 5$ se obtiene en ambos casos $w \equiv v \equiv 0 \pmod 5$, lo que contradice $\gcd(w, v) = 1$. Así queda garantizado $v_5((v^2 - 7 w^2)^2 + 32 w^4) = 0$.
+\end{enumerate}
+
+\subsection{Mecanización táctica y correspondencia en Lean 4.36.0 + Mathlib}
+
+El paquete autocontenido \path{92_Teorema_1005_Obstruccion_Mod5_SubcasoC} certifica en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) dos archivos Lean~4.36.0 + Mathlib junto con la comprobación independiente en SymPy~1.14.0:
+\begin{itemize}
+  \item \path{Teorema1005ObstruccionMod5SubcasoC.lean}: extracto puro del Teorema~\#1005 (\path{obstruccion_mod5_subcaso_C}) preservando exactamente el espacio de nombres oficial \path{CuadradosMagicos3x3.Nivel3.Seccion8_56} (\path{EXIT_CODE_1 = 0}).
+  \item \path{Teorema1005ObstruccionMod5SubcasoCVerificado.lean}: objetivo Lake que importa el extracto puro y certifica los cinco motores estructurales junto con \path{teorema_1005_maestro} (\path{EXIT_CODE_2 = 0}).
+  \item \path{PRUEBAS/verificar_teorema_1005_sympy.py}: verificación independiente en aritmética exacta con SymPy~1.14.0 (salida \path{ALL_OK}).
+\end{itemize}
+
+A nivel táctico, cada motor del objetivo Lake emplea mecanismos estándar sin \path{sorry}, sin \path{sorryAx} y sin \path{native_decide}:
+\begin{itemize}
+  \item \textbf{Teorema~\#1005 (\path{obstruccion_mod5_subcaso_C}):} descomposición euclídea entera mediante \path{Int.ediv_add_emod} y cierre aritmético exacto sobre los $25$ pares de restos en $\{0,1,2,3,4\}^2$ mediante \path{omega}.
+  \item \textbf{Motor~1 (\path{salto_25_subcaso_C_1005}):} reescritura directa de $g = 5 a$, $K_A = 5 b$ e identidad polinómica cerrada por \path{ring}.
+  \item \textbf{Motor~2 (\path{exclusion_coprimos_mod5_1005}):} aplicación de la identidad de Bézout extraída de \path{IsCoprime g K_A} y contradicción \path{5 ∣ 1} resuelta por \path{omega}.
+  \item \textbf{Motor~3 (\path{puente_rama_par_subcaso_C_1005}):} identidad algebraica $(9 w^2 + v^2)^2 - 8 (2 w v)^2 = (v^2 - 7 w^2)^2 + 32 w^4$ por \path{ring}, paso al cociente \path{ZMod 5} vía \path{ZMod.intCast_zmod_eq_zero_iff_dvd}, decisión finita \path{decide} sobre los $25$ pares de \path{ZMod 5} y cierre por \path{IsCoprime w v}.
+  \item \textbf{Motor~4 (\path{descenso_nulo_y_residuo_mod5_1005}):} verificación finita \path{decide} en \path{ZMod 5} e inducción fuerte sobre $n = |g| + |K_A|$ con descenso exacto $(g, K_A) \mapsto (g/5, K_A/5)$.
+  \item \textbf{Motor~5 (\path{contraste_primos_y_necesidad_1005}):} certificados aritméticos explícitos para $p \in \{7, 17, 23\}$ y para el coeficiente $9$, cerrados por \path{norm_num} y \path{omega}.
+\end{itemize}
+
+Todas las declaraciones compilaron con \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}. La Tabla~2 resume la correspondencia formal.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.2cm}|p{4.9cm}|p{4.1cm}|}
+\hline
+\textbf{Declaración certificada} & \textbf{Papel en la demostración} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{obstruccion_mod5_subcaso_C} & Teorema \#1005 oficial (Paso 2) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{salto_25_subcaso_C_1005} & Motor 1: salto a $25$ (Paso 3) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{exclusion_coprimos_mod5_1005} & Motor 2: exclusión coprimos (Paso 3) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_rama_par_subcaso_C_1005} & Motor 3: puente rama par 8.56 (Paso 3) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{descenso_nulo_y_residuo_mod5_1005} & Motor 4: descenso $5$-ádico (Paso 4) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{contraste_primos_y_necesidad_1005} & Motor 5: contraste y necesidad (Paso 4) & \path{propext} \\
+\path{teorema_1005_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen completo de declaraciones y axiomas certificados en Lean~4.36.0 + Mathlib.}
+\end{center}
+
+\noindent\textbf{Cierre honesto de alcance.} Queda certificada formalmente la obstrucción cuadrática universal módulo $5$ en el Subcaso~C (\path{obstruccion_mod5_subcaso_C}, \#1005), el salto a $25$, la exclusión en parejas coprimas, el puente hacia la cuártica de la rama par de la Sección~8.56, la paridad de la valoración $5$-ádica y el descenso infinito $5$-ádico para $g^2 = 8 K_A^2$. El cierre global de $c_{\mathrm{par}} = 2$, el cierre global de Nivel~3 ($N_3$) y el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos.
+
+\end{document}
